@@ -1,0 +1,1029 @@
+x—x—x—x—x—x— x—x—x—x—x—x——Model——x—x—x—x—x—x—x—x—x—x—x—
+============================NoFutureDateAttribute============================
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Web.Mvc;
+
+namespace Ext_Practice.Models
+{
+    /// <summary>
+    /// Validates that a DateTime value is not later than today's date (both server-side and client-side).
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+    public class NoFutureDateAttribute : ValidationAttribute, IClientValidatable
+    {
+        public NoFutureDateAttribute()
+            : base("Publication date cannot be in the future.")
+        {
+        }
+
+        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        {
+            if (value == null)
+            {
+                return ValidationResult.Success; // Let [Required] handle nulls
+            }
+
+            if (value is DateTime dateValue)
+            {
+                if (dateValue.Date > DateTime.Today)
+                {
+                    string displayName = validationContext != null ? validationContext.DisplayName : "Publication Date";
+                    return new ValidationResult(FormatErrorMessage(displayName));
+                }
+            }
+
+            return ValidationResult.Success;
+        }
+
+        public IEnumerable<ModelClientValidationRule> GetClientValidationRules(ModelMetadata metadata, ControllerContext context)
+        {
+            var rule = new ModelClientValidationRule
+            {
+                ErrorMessage = FormatErrorMessage(metadata.GetDisplayName()),
+                ValidationType = "nofuturedate"
+            };
+            rule.ValidationParameters["maxdate"] = DateTime.Today.ToString("yyyy-MM-dd");
+            yield return rule;
+        }
+    }
+}
+============================ViewModels============================
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Web.Mvc;
+
+namespace Ext_Practice.Models
+{
+    // ---- Stored Procedure Result DTOs ----
+
+    public class AuthorLoginResult
+    {
+        public int author_id { get; set; }
+        public string author_name { get; set; }
+    }
+
+    public class AuthorDetailResult
+    {
+        public int author_id { get; set; }
+        public string author_name { get; set; }
+        public string author_email { get; set; }
+        public string phone { get; set; }
+        public int? booktype_id { get; set; }
+        public string booktype_name { get; set; }
+    }
+
+    public class BookTypeItem
+    {
+        public int booktype_id { get; set; }
+        public string booktype_name { get; set; }
+    }
+
+    public class AuthorDropdownItem
+    {
+        public int author_id { get; set; }
+        public string author_name { get; set; }
+    }
+
+    public class PublisherItem
+    {
+        public int pub_id { get; set; }
+        public string pub_name { get; set; }
+    }
+
+    public class BookSearchResultItem
+    {
+        public int book_id { get; set; }
+        public string book_name { get; set; }
+        public int booktype_id { get; set; }
+        public string booktype_name { get; set; }
+        public int author_id { get; set; }
+        public string author_name { get; set; }
+        public int pub_id { get; set; }
+        public string pub_name { get; set; }
+        public DateTime book_pub_date { get; set; }
+        public string ISBN_No { get; set; }
+        public decimal Price { get; set; }
+    }
+
+    // ---- View Models with Server & Client Validation ----
+
+    public class LoginViewModel
+    {
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Please enter a valid email address.")]
+        [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters.")]
+        [Display(Name = "Author Email")]
+        public string author_email { get; set; }
+
+        [Required(ErrorMessage = "Password is required.")]
+        [DataType(DataType.Password)]
+        [StringLength(50, ErrorMessage = "Password cannot exceed 50 characters.")]
+        [Display(Name = "Password")]
+        public string password { get; set; }
+    }
+
+    public class InsertBookViewModel
+    {
+        [Required(ErrorMessage = "Book name is required.")]
+        [StringLength(150, ErrorMessage = "Book name cannot exceed 150 characters.")]
+        [Display(Name = "Book Name")]
+        public string book_name { get; set; }
+
+        [Required(ErrorMessage = "Please select a book type.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid book type.")]
+        [Display(Name = "Book Type")]
+        public int? booktype_id { get; set; }
+
+        [Required(ErrorMessage = "Please select an author.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid author.")]
+        [Display(Name = "Author")]
+        public int? author_id { get; set; }
+
+        [Required(ErrorMessage = "Please select a publisher.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid publisher.")]
+        [Display(Name = "Publisher")]
+        public int? pub_id { get; set; }
+
+        [Required(ErrorMessage = "Publication date is required.")]
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
+        [NoFutureDate(ErrorMessage = "Publication date cannot be in the future.")]
+        [Display(Name = "Publication Date")]
+        public DateTime? book_pub_date { get; set; }
+
+        [Required(ErrorMessage = "ISBN number is required.")]
+        [StringLength(20, MinimumLength = 10, ErrorMessage = "ISBN number must be between 10 and 20 characters.")]
+        [Display(Name = "ISBN Number")]
+        public string ISBN_No { get; set; }
+
+        [Required(ErrorMessage = "Price is required.")]
+        [Range(0.01, 999999.99, ErrorMessage = "Price must be between 0.01 and 999,999.99.")]
+        [Display(Name = "Price")]
+        public decimal? Price { get; set; }
+
+        public IEnumerable<SelectListItem> BookTypes { get; set; }
+        public IEnumerable<SelectListItem> Authors { get; set; }
+        public IEnumerable<SelectListItem> Publishers { get; set; }
+    }
+
+    public class AuthorProfileViewModel
+    {
+        public int author_id { get; set; }
+
+        [Required(ErrorMessage = "Author name is required.")]
+        [StringLength(100, ErrorMessage = "Author name cannot exceed 100 characters.")]
+        [Display(Name = "Author Name")]
+        public string author_name { get; set; }
+
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Please enter a valid email address.")]
+        [StringLength(150, ErrorMessage = "Email cannot exceed 150 characters.")]
+        [Display(Name = "Author Email")]
+        public string author_email { get; set; }
+
+        [RegularExpression(@"^\d{7,15}$", ErrorMessage = "Phone number must contain only digits (7 to 15 digits).")]
+        [StringLength(20, ErrorMessage = "Phone number cannot exceed 20 characters.")]
+        [Display(Name = "Phone")]
+        public string phone { get; set; }
+
+        [Required(ErrorMessage = "Please select a book type.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid book type.")]
+        [Display(Name = "Book Type")]
+        public int? booktype_id { get; set; }
+
+        public string CurrentBookTypeName { get; set; }
+
+        [DataType(DataType.Password)]
+        [StringLength(50, ErrorMessage = "Password cannot exceed 50 characters.")]
+        [Display(Name = "New Password (leave blank to keep current)")]
+        public string password { get; set; }
+
+        public IEnumerable<SelectListItem> BookTypes { get; set; }
+    }
+
+    public class BookSearchViewModel
+    {
+        [Required(ErrorMessage = "Please select a book type.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid book type.")]
+        [Display(Name = "Book Type")]
+        public int? booktype_id { get; set; }
+
+        [Display(Name = "Author")]
+        public int? author_id { get; set; }
+
+        public bool HasSearched { get; set; }
+        public List<BookSearchResultItem> Results { get; set; }
+
+        public IEnumerable<SelectListItem> BookTypes { get; set; }
+        public IEnumerable<SelectListItem> Authors { get; set; }
+    }
+}
+x—x—x—x—x—x— x—x—x—x—x—x——Controller——x—x—x—x—x—x—x—x—x—x—
+==============================Account======================================
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web.Mvc;
+using Ext_Practice.Models;
+
+namespace Ext_Practice.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly BookDbEntities db = new BookDbEntities();
+
+        [HttpGet]
+        public ActionResult Login()
+        {
+            if (Session["author_id"] != null)
+            {
+                return RedirectToAction("Search", "Book");
+            }
+
+            return View(new LoginViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Login(LoginViewModel model)
+        {
+            if (model == null)
+            {
+                ModelState.AddModelError("", "Please enter your email and password.");
+                return View(new LoginViewModel());
+            }
+
+            if (string.IsNullOrWhiteSpace(model.author_email))
+            {
+                ModelState.AddModelError("author_email", "Email address is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(model.password))
+            {
+                ModelState.AddModelError("password", "Password is required.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var emailParam = new SqlParameter("@email", SqlDbType.VarChar, 150)
+            {
+                Value = model.author_email.Trim()
+            };
+            var passwordParam = new SqlParameter("@password", SqlDbType.VarChar, 50)
+            {
+                Value = model.password
+            };
+
+            var author = db.Database.SqlQuery<AuthorLoginResult>(
+                "EXEC dbo.sp_AuthorLogin @email, @password",
+                emailParam,
+                passwordParam
+            ).FirstOrDefault();
+
+            if (author == null)
+            {
+                ModelState.AddModelError("", "Invalid email or password.");
+                return View(model);
+            }
+
+            Session["author_id"] = author.author_id;
+            Session["author_name"] = author.author_name;
+
+            return RedirectToAction("Search", "Book");
+        }
+
+        public ActionResult Logout()
+        {
+            Session.Clear();
+            Session.Abandon();
+            return RedirectToAction("Login", "Account");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+}
+
+==============================Author ======================================
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web.Mvc;
+using Ext_Practice.Models;
+
+namespace Ext_Practice.Controllers
+{
+    public class AuthorController : BaseController
+    {
+        public ActionResult Index()
+        {
+            return RedirectToAction("UpdateProfile");
+        }
+
+        [HttpGet]
+        public ActionResult UpdateProfile()
+        {
+            int authorId = CurrentAuthorId.Value;
+            var author = GetAuthorById(authorId);
+            if (author == null)
+            {
+                Session.Clear();
+                Session.Abandon();
+                return RedirectToAction("Login", "Account");
+            }
+
+            var model = new AuthorProfileViewModel
+            {
+                author_id = author.author_id,
+                author_name = author.author_name,
+                author_email = author.author_email,
+                phone = author.phone,
+                booktype_id = author.booktype_id,
+                CurrentBookTypeName = author.booktype_name
+            };
+            PopulateBookTypes(model);
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult UpdateProfile(AuthorProfileViewModel model)
+        {
+            int authorId = CurrentAuthorId.Value;
+            if (model == null)
+            {
+                model = new AuthorProfileViewModel();
+                ModelState.AddModelError("", "Invalid profile data submitted.");
+                PopulateBookTypes(model);
+                return View(model);
+            }
+
+            if (string.IsNullOrWhiteSpace(model.author_name))
+            {
+                ModelState.AddModelError("author_name", "Author name is required.");
+            }
+            if (string.IsNullOrWhiteSpace(model.author_email))
+            {
+                ModelState.AddModelError("author_email", "Email address is required.");
+            }
+            if (!model.booktype_id.HasValue || model.booktype_id.Value <= 0)
+            {
+                ModelState.AddModelError("booktype_id", "Please select a book type.");
+            }
+
+            var bookTypes = GetBookTypes();
+            if (!ModelState.IsValid)
+            {
+                var currentAuthor = GetAuthorById(authorId);
+                model.author_id = authorId;
+                model.CurrentBookTypeName = currentAuthor != null ? currentAuthor.booktype_name : null;
+                PopulateBookTypes(model, bookTypes);
+                return View(model);
+            }
+
+            object passwordVal = string.IsNullOrWhiteSpace(model.password)
+                ? (object)DBNull.Value
+                : model.password;
+            object phoneVal = string.IsNullOrWhiteSpace(model.phone)
+                ? (object)DBNull.Value
+                : model.phone.Trim();
+
+            db.Database.ExecuteSqlCommand(
+                "EXEC dbo.sp_UpdateAuthor @author_id, @author_name, @author_email, @password, @phone, @booktype_id",
+                new SqlParameter("@author_id", SqlDbType.Int) { Value = authorId },
+                new SqlParameter("@author_name", SqlDbType.VarChar, 100) { Value = model.author_name.Trim() },
+                new SqlParameter("@author_email", SqlDbType.VarChar, 150) { Value = model.author_email.Trim() },
+                new SqlParameter("@password", SqlDbType.VarChar, 50) { Value = passwordVal },
+                new SqlParameter("@phone", SqlDbType.VarChar, 20) { Value = phoneVal },
+                new SqlParameter("@booktype_id", SqlDbType.Int) { Value = model.booktype_id.Value }
+            );
+
+            Session["author_name"] = model.author_name.Trim();
+            TempData["SuccessMessage"] = "Profile updated successfully.";
+            return RedirectToAction("UpdateProfile");
+        }
+
+        private AuthorDetailResult GetAuthorById(int authorId)
+        {
+            return db.Database.SqlQuery<AuthorDetailResult>(
+                "EXEC dbo.sp_GetAuthorById @author_id",
+                new SqlParameter("@author_id", SqlDbType.Int) { Value = authorId }
+            ).FirstOrDefault();
+        }
+
+        private List<BookTypeItem> GetBookTypes()
+        {
+            return db.Database.SqlQuery<BookTypeItem>("EXEC dbo.sp_GetBookTypes").ToList();
+        }
+
+        private void PopulateBookTypes(AuthorProfileViewModel model, List<BookTypeItem> bookTypes = null)
+        {
+            var types = bookTypes ?? GetBookTypes();
+            model.BookTypes = types.Select(bt => new SelectListItem
+            {
+                Value = bt.booktype_id.ToString(),
+                Text = bt.booktype_name,
+                Selected = model.booktype_id.HasValue && model.booktype_id.Value == bt.booktype_id
+            }).ToList();
+        }
+    }
+}
+
+
+==============================Book ======================================
+using System;
+using System.Web;
+using System.Web.Mvc;
+using System.Web.Routing;
+using Ext_Practice.Models;
+
+namespace Ext_Practice.Controllers
+{
+    /// <summary>
+    /// Base controller enforcing session-based authentication on all protected pages.
+    /// </summary>
+    public abstract class BaseController : Controller
+    {
+        protected readonly BookDbEntities db = new BookDbEntities();
+
+        protected int? CurrentAuthorId
+        {
+            get
+            {
+                if (Session != null && Session["author_id"] != null &&
+                    int.TryParse(Session["author_id"].ToString(), out int id) && id > 0)
+                {
+                    return id;
+                }
+                return null;
+            }
+        }
+
+        protected string CurrentAuthorName
+        {
+            get
+            {
+                return Session != null ? Session["author_name"] as string : null;
+            }
+        }
+
+        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            if (CurrentAuthorId == null)
+            {
+                filterContext.Result = new RedirectToRouteResult(
+                    new RouteValueDictionary
+                    {
+                        { "controller", "Account" },
+                        { "action", "Login" }
+                    });
+                return;
+            }
+
+            // Prevent browsers from displaying cached protected pages after logout
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
+            Response.Cache.SetNoStore();
+
+            ViewBag.CurrentAuthorName = CurrentAuthorName;
+            base.OnActionExecuting(filterContext);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+}
+
+
+==============================Base ======================================
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web.Mvc;
+using Ext_Practice.Models;
+
+namespace Ext_Practice.Controllers
+{
+    public class BookController : BaseController
+    {
+        public ActionResult Index()
+        {
+            return RedirectToAction("Search");
+        }
+
+        [HttpGet]
+        public ActionResult Insert()
+        {
+            var model = new InsertBookViewModel();
+            PopulateInsertDropdowns(model);
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Insert(InsertBookViewModel model)
+        {
+            if (model == null)
+            {
+                model = new InsertBookViewModel();
+                ModelState.AddModelError("", "Invalid book data submitted.");
+                PopulateInsertDropdowns(model);
+                return View(model);
+            }
+
+            if (string.IsNullOrWhiteSpace(model.book_name))
+            {
+                ModelState.AddModelError("book_name", "Book name is required.");
+            }
+            if (!model.booktype_id.HasValue || model.booktype_id.Value <= 0)
+            {
+                ModelState.AddModelError("booktype_id", "Please select a book type.");
+            }
+            if (!model.author_id.HasValue || model.author_id.Value <= 0)
+            {
+                ModelState.AddModelError("author_id", "Please select an author.");
+            }
+            if (!model.pub_id.HasValue || model.pub_id.Value <= 0)
+            {
+                ModelState.AddModelError("pub_id", "Please select a publisher.");
+            }
+            if (!model.book_pub_date.HasValue)
+            {
+                ModelState.AddModelError("book_pub_date", "Publication date is required.");
+            }
+            else if (model.book_pub_date.Value.Date > DateTime.Today)
+            {
+                ModelState.AddModelError("book_pub_date", "Publication date cannot be in the future.");
+            }
+            if (string.IsNullOrWhiteSpace(model.ISBN_No))
+            {
+                ModelState.AddModelError("ISBN_No", "ISBN number is required.");
+            }
+            if (!model.Price.HasValue || model.Price.Value <= 0)
+            {
+                ModelState.AddModelError("Price", "Price must be greater than 0.");
+            }
+
+            var bookTypes = GetBookTypes();
+            if (!ModelState.IsValid)
+            {
+                PopulateInsertDropdowns(model, bookTypes);
+                return View(model);
+            }
+
+            var priceParam = new SqlParameter("@Price", SqlDbType.Decimal)
+            {
+                Precision = 10,
+                Scale = 2,
+                Value = model.Price.Value
+            };
+
+            // Pass the original price; sp_InsertBook applies the 10% Fiction discount inside SQL Server.
+            db.Database.ExecuteSqlCommand(
+                "EXEC dbo.sp_InsertBook @book_name, @booktype_id, @author_id, @pub_id, @book_pub_date, @ISBN_No, @Price",
+                new SqlParameter("@book_name", SqlDbType.VarChar, 150) { Value = model.book_name.Trim() },
+                new SqlParameter("@booktype_id", SqlDbType.Int) { Value = model.booktype_id.Value },
+                new SqlParameter("@author_id", SqlDbType.Int) { Value = model.author_id.Value },
+                new SqlParameter("@pub_id", SqlDbType.Int) { Value = model.pub_id.Value },
+                new SqlParameter("@book_pub_date", SqlDbType.Date) { Value = model.book_pub_date.Value.Date },
+                new SqlParameter("@ISBN_No", SqlDbType.VarChar, 20) { Value = model.ISBN_No.Trim() },
+                priceParam
+            );
+
+            var selectedType = bookTypes.FirstOrDefault(bt => bt.booktype_id == model.booktype_id.Value);
+            bool isFiction = selectedType != null &&
+                             string.Equals(selectedType.booktype_name.Trim(), "Fiction", StringComparison.OrdinalIgnoreCase);
+
+            if (isFiction)
+            {
+                decimal discountedPrice = Math.Round(model.Price.Value * 0.90m, 2, MidpointRounding.AwayFromZero);
+                TempData["SuccessMessage"] =
+                    $"Book \"{model.book_name.Trim()}\" inserted successfully! A 10% Fiction discount was applied. Saved price: {discountedPrice:F2} (original: {model.Price.Value:F2}).";
+            }
+            else
+            {
+                decimal savedPrice = Math.Round(model.Price.Value, 2, MidpointRounding.AwayFromZero);
+                TempData["SuccessMessage"] =
+                    $"Book \"{model.book_name.Trim()}\" inserted successfully! Saved price: {savedPrice:F2}.";
+            }
+
+            // Redirect (PRG) to clear the form cleanly and avoid duplicate submissions on refresh.
+            return RedirectToAction("Insert");
+        }
+
+        [HttpGet]
+        public ActionResult Search()
+        {
+            var model = new BookSearchViewModel
+            {
+                HasSearched = false,
+                Results = new List<BookSearchResultItem>()
+            };
+            PopulateSearchDropdowns(model);
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Search(BookSearchViewModel model)
+        {
+            if (model == null)
+            {
+                model = new BookSearchViewModel();
+                ModelState.AddModelError("", "Invalid search request.");
+                PopulateSearchDropdowns(model);
+                return View(model);
+            }
+
+            if (!model.booktype_id.HasValue || model.booktype_id.Value <= 0)
+            {
+                ModelState.AddModelError("booktype_id", "Please select a book type.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.HasSearched = false;
+                model.Results = new List<BookSearchResultItem>();
+                PopulateSearchDropdowns(model);
+                return View(model);
+            }
+
+            object authorFilter = (!model.author_id.HasValue || model.author_id.Value <= 0)
+                ? (object)DBNull.Value
+                : model.author_id.Value;
+
+            var results = db.Database.SqlQuery<BookSearchResultItem>(
+                "EXEC dbo.sp_SearchBooks @booktype_id, @author_id",
+                new SqlParameter("@booktype_id", SqlDbType.Int) { Value = model.booktype_id.Value },
+                new SqlParameter("@author_id", SqlDbType.Int) { Value = authorFilter }
+            ).ToList();
+
+            model.HasSearched = true;
+            model.Results = results;
+            PopulateSearchDropdowns(model);
+            return View(model);
+        }
+
+        private List<BookTypeItem> GetBookTypes()
+        {
+            return db.Database.SqlQuery<BookTypeItem>("EXEC dbo.sp_GetBookTypes").ToList();
+        }
+
+        private List<AuthorDropdownItem> GetAuthors()
+        {
+            return db.Database.SqlQuery<AuthorDropdownItem>("EXEC dbo.sp_GetAuthors").ToList();
+        }
+
+        private List<PublisherItem> GetPublishers()
+        {
+            return db.Database.SqlQuery<PublisherItem>("EXEC dbo.sp_GetPublishers").ToList();
+        }
+
+        private void PopulateInsertDropdowns(InsertBookViewModel model, List<BookTypeItem> bookTypes = null)
+        {
+            var types = bookTypes ?? GetBookTypes();
+            var authors = GetAuthors();
+            var publishers = GetPublishers();
+
+            model.BookTypes = types.Select(bt => new SelectListItem
+            {
+                Value = bt.booktype_id.ToString(),
+                Text = bt.booktype_name,
+                Selected = model.booktype_id.HasValue && model.booktype_id.Value == bt.booktype_id
+            }).ToList();
+
+            model.Authors = authors.Select(a => new SelectListItem
+            {
+                Value = a.author_id.ToString(),
+                Text = a.author_name,
+                Selected = model.author_id.HasValue && model.author_id.Value == a.author_id
+            }).ToList();
+
+            model.Publishers = publishers.Select(p => new SelectListItem
+            {
+                Value = p.pub_id.ToString(),
+                Text = p.pub_name,
+                Selected = model.pub_id.HasValue && model.pub_id.Value == p.pub_id
+            }).ToList();
+        }
+
+        private void PopulateSearchDropdowns(BookSearchViewModel model)
+        {
+            var types = GetBookTypes();
+            var authors = GetAuthors();
+
+            model.BookTypes = types.Select(bt => new SelectListItem
+            {
+                Value = bt.booktype_id.ToString(),
+                Text = bt.booktype_name,
+                Selected = model.booktype_id.HasValue && model.booktype_id.Value == bt.booktype_id
+            }).ToList();
+
+            var authorItems = new List<SelectListItem>
+            {
+                new SelectListItem
+                {
+                    Value = "0",
+                    Text = "All Authors",
+                    Selected = !model.author_id.HasValue || model.author_id.Value == 0
+                }
+            };
+            authorItems.AddRange(authors.Select(a => new SelectListItem
+            {
+                Value = a.author_id.ToString(),
+                Text = a.author_name,
+                Selected = model.author_id.HasValue && model.author_id.Value == a.author_id
+            }));
+            model.Authors = authorItems;
+        }
+    }
+}
+
+
+x—x—x—x—x—x— x—x—x—x—x—x——Views——x—x—x—x—x—x—x—x—x—x—
+==============================Account======================================
+@model Ext_Practice.Models.LoginViewModel
+@{
+    ViewBag.Title = "Login";
+}
+
+<h2>Author Login</h2>
+<hr />
+
+@using (Html.BeginForm("Login", "Account", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.author_email, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.author_email, new { @class = "form-control", type = "email" })
+        @Html.ValidationMessageFor(m => m.author_email, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.password, new { @class = "form-label" })
+        @Html.PasswordFor(m => m.password, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.password, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}
+
+==============================UpdateProfile==================================
+
+@model Ext_Practice.Models.AuthorProfileViewModel
+@{
+    ViewBag.Title = "Update Profile";
+}
+
+<h2>Update Profile</h2>
+<hr />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<h4>Current Author Details</h4>
+<dl class="row">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.author_name</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.author_email</dd>
+
+    <dt class="col-sm-3">Phone</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.phone) ? "Not provided" : Model.phone)</dd>
+
+    <dt class="col-sm-3">Book Type</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.CurrentBookTypeName) ? "Not assigned" : Model.CurrentBookTypeName)</dd>
+</dl>
+
+<hr />
+
+@using (Html.BeginForm("UpdateProfile", "Author", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.author_name, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.author_name, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.author_name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.author_email, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.author_email, new { @class = "form-control", type = "email" })
+        @Html.ValidationMessageFor(m => m.author_email, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.phone, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.phone, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.phone, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.booktype_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.booktype_id, Model.BookTypes, "-- Select Book Type --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.booktype_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.password, new { @class = "form-label" })
+        @Html.PasswordFor(m => m.password, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.password, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update Profile</button>
+    @Html.ActionLink("Back to Search", "Search", "Book", null, new { @class = "btn btn-secondary" })
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}
+
+==============================Insert(Book)===================================
+@model Ext_Practice.Models.InsertBookViewModel
+@{
+    ViewBag.Title = "Insert Book";
+}
+
+<h2>Insert Book</h2>
+<hr />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<p>Note: A 10% discount is automatically applied when the selected Book Type is Fiction.</p>
+
+@using (Html.BeginForm("Insert", "Book", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.book_name, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.book_name, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.book_name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.booktype_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.booktype_id, Model.BookTypes, "-- Select Book Type --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.booktype_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.author_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.author_id, Model.Authors, "-- Select Author --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.author_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.pub_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.pub_id, Model.Publishers, "-- Select Publisher --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.pub_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.book_pub_date, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.book_pub_date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+        @Html.ValidationMessageFor(m => m.book_pub_date, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.ISBN_No, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.ISBN_No, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.ISBN_No, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Price, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Price, new { @class = "form-control", type = "number", step = "0.01" })
+        @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Book</button>
+    @Html.ActionLink("Search Books", "Search", "Book", null, new { @class = "btn btn-secondary" })
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}
+
+
+==============================Search (book)=================================
+@model Ext_Practice.Models.BookSearchViewModel
+@{
+    ViewBag.Title = "Search Books";
+}
+
+<h2>Search Books</h2>
+<hr />
+
+@using (Html.BeginForm("Search", "Book", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.booktype_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.booktype_id, Model.BookTypes, "-- Select Book Type --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.booktype_id, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.author_id, new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.author_id, Model.Authors, new { @class = "form-select" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+}
+
+@if (Model.HasSearched)
+{
+    <hr />
+    <h3>Results</h3>
+
+    if (Model.Results == null || !Model.Results.Any())
+    {
+        <p>No books found.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Book Name</th>
+                    <th>Book Type</th>
+                    <th>Author Name</th>
+                    <th>Publisher Name</th>
+                    <th>Publication Date</th>
+                    <th>ISBN</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model.Results)
+                {
+                    <tr>
+                        <td>@book.book_name</td>
+                        <td>@book.booktype_name</td>
+                        <td>@book.author_name</td>
+                        <td>@book.pub_name</td>
+                        <td>@book.book_pub_date.ToString("yyyy-MM-dd")</td>
+                        <td>@book.ISBN_No</td>
+                        <td>@book.Price.ToString("F2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}
+
