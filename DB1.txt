@@ -1,0 +1,291 @@
+CREATE TABLE [dbo].[Tbl_User] (
+    [User_ID]       INT          IDENTITY (1, 1) NOT NULL,
+    [User_Name]     VARCHAR (50) NOT NULL,
+    [Email_ID]      VARCHAR (50) NOT NULL,
+    [User_password] VARCHAR (15) NOT NULL,
+    [City]          VARCHAR (50) NOT NULL,
+    [PhoneNo]       VARCHAR (15) NOT NULL,
+    PRIMARY KEY CLUSTERED ([User_ID] ASC),
+    UNIQUE NONCLUSTERED ([User_Name] ASC)
+);
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[AddMovie]
+	@Name NVARCHAR(MAX) ,
+	@Date DATE ,
+	@Cat_ID	INT , 
+	@Rate INT
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	INSERT INTO Tbl_Movie(Movie_name, Release_Date, Cat_ID, rate)
+	VALUES(@Name, @Date, @Cat_ID, @Rate);
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[AddMovieCategory]
+	@Name NVARCHAR(MAX)
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	INSERT INTO Tbl_Movie_Category(Cat_Type)
+	VALUES(@Name);
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[AddUser]
+	@Name NVARCHAR(50) ,
+	@Email NVARCHAR(50) ,
+	@Password NVARCHAR(15) ,
+	@City NVARCHAR(50) ,
+	@Phone NVARCHAR(15)
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	INSERT INTO Tbl_User(User_Name, Email_ID, User_password, City, PhoneNo)
+	VALUES(@Name, @Email, @Password, @City, @Phone);
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DeleteBooking]
+	@booking_ID int
+AS
+BEGIN
+SET NOCOUNT ON;
+	DELETE FROM Tbl_Booking
+		WHERE booking_ID = @booking_ID
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DeleteCategory]
+	@Cat_ID INT 
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	DELETE FROM Tbl_Movie_Category
+		WHERE Cat_ID = @Cat_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DeleteMovie]
+	@Movie_ID INT
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	DELETE FROM Tbl_Movie
+	WHERE Movie_ID = @Movie_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DeleteUser]
+	@User_ID int
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	DELETE FROM Tbl_User
+		WHERE User_ID = @User_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DisplayBooking]
+	@User_ID INT
+AS
+BEGIN
+SET NOCOUNT ON;
+	SELECT b.booking_ID AS [booking_ID], 
+		   b.User_ID AS [User_ID], 
+		   b.Movie_ID AS [Movie_ID], 
+		   b.no_of_Tickets AS [no_of_Tickets], 
+		   b.Cat_ID AS [Cat_ID], 
+		   b.amount AS [amount], 
+		   c.Cat_Type AS [Cat_Type], 
+		   m.Movie_name AS [movie_name], 
+		   m.rate AS [rate], 
+		   m.Release_Date AS [date] 
+	FROM Tbl_Booking AS b 
+	JOIN Tbl_User AS u 
+		ON b.User_ID = u.User_ID 
+	JOIN Tbl_Movie AS m 
+		ON b.Movie_ID = m.Movie_ID 
+	JOIN Tbl_Movie_Category AS c 
+		ON b.Cat_ID = c.Cat_ID
+	WHERE b.User_ID = @User_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DisplayCategory]
+AS
+	SELECT * FROM Tbl_Movie_Category;
+RETURN 0
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DisplayMovieDropdown]
+AS
+SET NOCOUNT ON;
+BEGIN
+	SELECT Movie_ID, Movie_name, Tbl_Movie.Cat_ID, Cat_Type, rate 
+	FROM Tbl_Movie 
+	JOIN Tbl_Movie_Category 
+	ON Tbl_Movie.Cat_ID = 
+	Tbl_Movie_Category.Cat_ID
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DisplayMovies]
+@Cat_ID INT = NULL
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	SELECT * FROM Tbl_Movie WHERE (@Cat_ID IS NULL OR Cat_ID = @Cat_ID);
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[DisplayUsers]
+AS
+	SELECT * FROM Tbl_User;
+RETURN 0
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[GetBookingDetails]
+	@Booking_Id INT
+AS 
+SET NOCOUNT ON;
+BEGIN
+	SELECT b.Movie_ID AS Movie_ID, 
+		   b.Cat_ID AS Cat_ID, 
+		   b.User_ID AS User_ID, 
+		   b.no_of_Tickets AS number_of_Tickets, 
+		   m.rate AS rate, 
+		   c.Cat_Type AS Cat_Type
+	FROM Tbl_Booking AS b
+	JOIN Tbl_Movie AS m ON b.Movie_ID = m.Movie_ID
+	JOIN Tbl_Movie_Category AS c ON b.Cat_ID = c.Cat_ID
+	WHERE b.booking_ID = @Booking_Id;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[GetMovieID]
+	@Movie_ID INT
+AS
+	SELECT * FROM Tbl_Movies WHERE Movie_ID = @Movie_ID
+RETURN 0
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[GetRate]
+	@Movie_ID int
+AS
+SET NOCOUNT ON;
+BEGIN
+	SELECT rate FROM Tbl_Movie WHERE Movie_ID = @Movie_ID
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[GetUserByID]
+	@User_ID int
+AS
+	SELECT * FROM Tbl_User WHERE User_ID = @User_ID
+RETURN 0
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[LoginUser]
+	@User_Name varchar(50),
+	@User_password varchar(15)
+AS
+BEGIN 
+SET NOCOUNT ON;
+	SELECT User_ID FROM Tbl_User WHERE User_Name = @User_Name AND User_password = @User_password;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[UpdateBooking]
+	@Cat_ID INT,
+	@User_ID INT,
+	@Movie_ID INT,
+	@amount INT,
+	@no_of_tickets INT,
+	@Booking_ID INT
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	UPDATE Tbl_Booking SET Cat_ID = @Cat_ID, User_ID = @User_ID, Movie_ID = @Movie_ID, amount = @amount, no_of_tickets = @no_of_tickets
+	WHERE booking_ID = @Booking_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[UpdateMovie]
+	@CatId int,
+	@Name nvarchar(MAX), 
+	@Date date,
+	@rate int,
+	@Movie_ID INT
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	UPDATE Tbl_Movie SET Movie_name = @Name, Release_Date = @Date, rate = @rate, Cat_ID = @CatId
+	WHERE Movie_ID = @Movie_ID;
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[UpdateMovieCategory]
+	@CatId int,
+	@Name nvarchar(MAX) 
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	UPDATE Tbl_Movie_Category SET Cat_Type = @Name
+	WHERE Cat_ID = @CatId
+END
+
+=============================================================================================
+
+CREATE PROCEDURE [dbo].[UpdateUser]
+	@Name varchar(50), 
+	@Email varchar(50),
+	@Password varchar(15),
+	@City varchar(50),
+	@Phone varchar(15),
+	@User_ID int
+AS
+BEGIN
+SET NOCOUNT ON;
+
+	UPDATE Tbl_User SET 
+	User_name = @Name, 
+	Email_ID = @Email, 
+	User_password = @Password, 
+	City = @City, 
+	PhoneNo = @Phone
+	WHERE User_ID = @User_ID;
+END
+
+=============================================================================================
