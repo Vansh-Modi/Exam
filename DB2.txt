@@ -1,0 +1,429 @@
+-- =====================================================================
+-- File: notes/queries.txt
+-- Purpose: Contains database table creation (CREATE TABLE) scripts for
+--          the Online Book Data Management application, sample data
+--          INSERT statements (including Fiction & Science book types,
+--          publishers, test author test@test.com / 1234, and sample
+--          books), and plain reference SELECT, INSERT, and UPDATE
+--          queries corresponding to the application operations.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. CREATE TABLE STATEMENTS (in foreign-key dependency order)
+-- ---------------------------------------------------------------------
+
+IF OBJECT_ID('dbo.Tbl_publisher', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tbl_publisher (
+        pub_id   INT IDENTITY(1,1) PRIMARY KEY,
+        pub_name VARCHAR(100) NOT NULL
+    );
+END
+GO
+
+IF OBJECT_ID('dbo.Tbl_bookType', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tbl_bookType (
+        booktype_id   INT IDENTITY(1,1) PRIMARY KEY,
+        booktype_name VARCHAR(100) NOT NULL
+    );
+END
+GO
+
+IF OBJECT_ID('dbo.Tbl_author', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tbl_author (
+        author_id    INT IDENTITY(1,1) PRIMARY KEY,
+        author_name  VARCHAR(100) NOT NULL,
+        author_email VARCHAR(150) NOT NULL,
+        password     VARCHAR(50) NOT NULL,
+        booktype_id  INT FOREIGN KEY REFERENCES dbo.Tbl_bookType(booktype_id),
+        phone        VARCHAR(20)
+    );
+END
+GO
+
+IF OBJECT_ID('dbo.Tbl_book', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tbl_book (
+        book_id       INT IDENTITY(1,1) PRIMARY KEY,
+        book_name     VARCHAR(150) NOT NULL,
+        booktype_id   INT FOREIGN KEY REFERENCES dbo.Tbl_bookType(booktype_id),
+        author_id     INT FOREIGN KEY REFERENCES dbo.Tbl_author(author_id),
+        pub_id        INT FOREIGN KEY REFERENCES dbo.Tbl_publisher(pub_id),
+        book_pub_date DATE NOT NULL,
+        ISBN_No       VARCHAR(20) NOT NULL,
+        Price         DECIMAL(10,2) NOT NULL
+    );
+END
+GO
+
+-- ---------------------------------------------------------------------
+-- 2. SAMPLE DATA INSERT STATEMENTS
+-- ---------------------------------------------------------------------
+
+-- Book Types (includes Fiction and Science)
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_bookType WHERE booktype_name = 'Fiction')
+    INSERT INTO dbo.Tbl_bookType (booktype_name) VALUES ('Fiction');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_bookType WHERE booktype_name = 'Science')
+    INSERT INTO dbo.Tbl_bookType (booktype_name) VALUES ('Science');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_bookType WHERE booktype_name = 'History')
+    INSERT INTO dbo.Tbl_bookType (booktype_name) VALUES ('History');
+GO
+
+-- Publishers
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_publisher WHERE pub_name = 'Penguin Random House')
+    INSERT INTO dbo.Tbl_publisher (pub_name) VALUES ('Penguin Random House');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_publisher WHERE pub_name = 'HarperCollins')
+    INSERT INTO dbo.Tbl_publisher (pub_name) VALUES ('HarperCollins');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_publisher WHERE pub_name = 'Oxford University Press')
+    INSERT INTO dbo.Tbl_publisher (pub_name) VALUES ('Oxford University Press');
+GO
+
+-- Authors (includes required test author: test@test.com / 1234)
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_author WHERE author_email = 'test@test.com')
+BEGIN
+    INSERT INTO dbo.Tbl_author (author_name, author_email, password, booktype_id, phone)
+    VALUES (
+        'Test Author',
+        'test@test.com',
+        '1234',
+        (SELECT TOP 1 booktype_id FROM dbo.Tbl_bookType WHERE booktype_name = 'Fiction'),
+        '9876543210'
+    );
+END
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_author WHERE author_email = 'ananya@example.com')
+BEGIN
+    INSERT INTO dbo.Tbl_author (author_name, author_email, password, booktype_id, phone)
+    VALUES (
+        'Ananya Mehta',
+        'ananya@example.com',
+        'pass1234',
+        (SELECT TOP 1 booktype_id FROM dbo.Tbl_bookType WHERE booktype_name = 'Science'),
+        '9123456789'
+    );
+END
+GO
+
+-- Sample Books
+-- Note: Fiction book price reflects the 10% discount rule (ROUND(500.00 * 0.90, 2) = 450.00)
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_book WHERE ISBN_No = '9780143127741')
+BEGIN
+    INSERT INTO dbo.Tbl_book (book_name, booktype_id, author_id, pub_id, book_pub_date, ISBN_No, Price)
+    VALUES (
+        'Echoes of Tomorrow',
+        (SELECT TOP 1 booktype_id FROM dbo.Tbl_bookType WHERE booktype_name = 'Fiction'),
+        (SELECT TOP 1 author_id FROM dbo.Tbl_author WHERE author_email = 'test@test.com'),
+        (SELECT TOP 1 pub_id FROM dbo.Tbl_publisher WHERE pub_name = 'Penguin Random House'),
+        '2023-05-15',
+        '9780143127741',
+        ROUND(500.00 * 0.90, 2)
+    );
+END
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_book WHERE ISBN_No = '9780198744207')
+BEGIN
+    INSERT INTO dbo.Tbl_book (book_name, booktype_id, author_id, pub_id, book_pub_date, ISBN_No, Price)
+    VALUES (
+        'Foundations of Quantum Theory',
+        (SELECT TOP 1 booktype_id FROM dbo.Tbl_bookType WHERE booktype_name = 'Science'),
+        (SELECT TOP 1 author_id FROM dbo.Tbl_author WHERE author_email = 'ananya@example.com'),
+        (SELECT TOP 1 pub_id FROM dbo.Tbl_publisher WHERE pub_name = 'Oxford University Press'),
+        '2024-02-10',
+        '9780198744207',
+        750.00
+    );
+END
+GO
+
+-- ---------------------------------------------------------------------
+-- 3. REFERENCE PLAIN QUERIES USED BY THE APPLICATION
+--    (The live app calls the stored procedures in notes/procedures.txt;
+--     kept commented out so this entire script runs cleanly as-is.)
+-- ---------------------------------------------------------------------
+/*
+-- Login check
+SELECT author_id, author_name
+FROM dbo.Tbl_author
+WHERE LOWER(LTRIM(RTRIM(author_email))) = LOWER(LTRIM(RTRIM(@email)))
+  AND password COLLATE Latin1_General_CS_AS = @password;
+
+-- Load logged-in author details by ID
+SELECT
+    a.author_id,
+    a.author_name,
+    a.author_email,
+    a.booktype_id,
+    bt.booktype_name,
+    a.phone
+FROM dbo.Tbl_author a
+LEFT JOIN dbo.Tbl_bookType bt ON a.booktype_id = bt.booktype_id
+WHERE a.author_id = @author_id;
+
+-- Update author details (keeps existing password if @password is NULL or blank)
+UPDATE dbo.Tbl_author
+SET author_name  = @author_name,
+    author_email = @author_email,
+    password     = CASE
+                       WHEN @password IS NULL OR LTRIM(RTRIM(@password)) = '' THEN password
+                       ELSE @password
+                   END,
+    phone        = NULLIF(LTRIM(RTRIM(@phone)), ''),
+    booktype_id  = @booktype_id
+WHERE author_id = @author_id;
+
+-- Insert book (with 10% discount when book type is Fiction)
+INSERT INTO dbo.Tbl_book (book_name, booktype_id, author_id, pub_id, book_pub_date, ISBN_No, Price)
+VALUES (
+    @book_name,
+    @booktype_id,
+    @author_id,
+    @pub_id,
+    @book_pub_date,
+    @ISBN_No,
+    CASE
+        WHEN LOWER(LTRIM(RTRIM((SELECT booktype_name FROM dbo.Tbl_bookType WHERE booktype_id = @booktype_id)))) = 'fiction'
+            THEN ROUND(@Price * 0.90, 2)
+        ELSE ROUND(@Price, 2)
+    END
+);
+
+-- Search books by book type (optional author filter)
+SELECT
+    b.book_id,
+    b.book_name,
+    b.booktype_id,
+    bt.booktype_name,
+    b.author_id,
+    a.author_name,
+    b.pub_id,
+    p.pub_name,
+    b.book_pub_date,
+    b.ISBN_No,
+    b.Price
+FROM dbo.Tbl_book b
+INNER JOIN dbo.Tbl_bookType bt ON b.booktype_id = bt.booktype_id
+INNER JOIN dbo.Tbl_author a ON b.author_id = a.author_id
+INNER JOIN dbo.Tbl_publisher p ON b.pub_id = p.pub_id
+WHERE b.booktype_id = @booktype_id
+  AND (@author_id IS NULL OR @author_id = 0 OR b.author_id = @author_id)
+ORDER BY b.book_name;
+
+-- Dropdown lookups
+SELECT booktype_id, booktype_name FROM dbo.Tbl_bookType ORDER BY booktype_name;
+SELECT author_id, author_name FROM dbo.Tbl_author ORDER BY author_name;
+SELECT pub_id, pub_name FROM dbo.Tbl_publisher ORDER BY pub_name;
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+-- =====================================================================
+-- File: notes/procedures.txt
+-- Purpose: Contains the full CREATE PROCEDURE scripts for every stored
+--          procedure used by the Online Book Data Management web
+--          application, in the order required by the specification:
+--            1. sp_AuthorLogin
+--            2. sp_GetAuthorById
+--            3. sp_UpdateAuthor
+--            4. sp_InsertBook  (applies 10% discount for Fiction)
+--            5. sp_SearchBooks (optional @author_id filter)
+--            6. sp_GetBookTypes
+--            7. sp_GetAuthors
+--            8. sp_GetPublishers
+-- =====================================================================
+
+-- 1. sp_AuthorLogin
+IF OBJECT_ID('dbo.sp_AuthorLogin', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_AuthorLogin;
+GO
+CREATE PROCEDURE dbo.sp_AuthorLogin
+    @email    VARCHAR(150),
+    @password VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT author_id, author_name
+    FROM dbo.Tbl_author
+    WHERE LOWER(LTRIM(RTRIM(author_email))) = LOWER(LTRIM(RTRIM(@email)))
+      AND password COLLATE Latin1_General_CS_AS = @password;
+END
+GO
+
+-- 2. sp_GetAuthorById
+IF OBJECT_ID('dbo.sp_GetAuthorById', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetAuthorById;
+GO
+CREATE PROCEDURE dbo.sp_GetAuthorById
+    @author_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        a.author_id,
+        a.author_name,
+        a.author_email,
+        a.phone,
+        a.booktype_id,
+        bt.booktype_name
+    FROM dbo.Tbl_author a
+    LEFT JOIN dbo.Tbl_bookType bt ON a.booktype_id = bt.booktype_id
+    WHERE a.author_id = @author_id;
+END
+GO
+
+-- 3. sp_UpdateAuthor
+IF OBJECT_ID('dbo.sp_UpdateAuthor', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_UpdateAuthor;
+GO
+CREATE PROCEDURE dbo.sp_UpdateAuthor
+    @author_id    INT,
+    @author_name  VARCHAR(100),
+    @author_email VARCHAR(150),
+    @password     VARCHAR(50) = NULL,
+    @phone        VARCHAR(20) = NULL,
+    @booktype_id  INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Tbl_author
+    SET author_name  = LTRIM(RTRIM(@author_name)),
+        author_email = LTRIM(RTRIM(@author_email)),
+        password     = CASE
+                           WHEN @password IS NULL OR LTRIM(RTRIM(@password)) = '' THEN password
+                           ELSE @password
+                       END,
+        phone        = NULLIF(LTRIM(RTRIM(@phone)), ''),
+        booktype_id  = @booktype_id
+    WHERE author_id = @author_id;
+END
+GO
+
+-- 4. sp_InsertBook (applies 10% discount when book type is Fiction)
+IF OBJECT_ID('dbo.sp_InsertBook', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_InsertBook;
+GO
+CREATE PROCEDURE dbo.sp_InsertBook
+    @book_name     VARCHAR(150),
+    @booktype_id   INT,
+    @author_id     INT,
+    @pub_id        INT,
+    @book_pub_date DATE,
+    @ISBN_No       VARCHAR(20),
+    @Price         DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @booktype_name VARCHAR(100);
+    DECLARE @final_price   DECIMAL(10,2);
+
+    SELECT @booktype_name = booktype_name
+    FROM dbo.Tbl_bookType
+    WHERE booktype_id = @booktype_id;
+
+    IF LOWER(LTRIM(RTRIM(ISNULL(@booktype_name, '')))) = 'fiction'
+        SET @final_price = ROUND(@Price * 0.90, 2);
+    ELSE
+        SET @final_price = ROUND(@Price, 2);
+
+    INSERT INTO dbo.Tbl_book
+        (book_name, booktype_id, author_id, pub_id, book_pub_date, ISBN_No, Price)
+    VALUES
+        (LTRIM(RTRIM(@book_name)), @booktype_id, @author_id, @pub_id, @book_pub_date, LTRIM(RTRIM(@ISBN_No)), @final_price);
+END
+GO
+
+-- 5. sp_SearchBooks (@author_id NULL returns all authors)
+IF OBJECT_ID('dbo.sp_SearchBooks', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_SearchBooks;
+GO
+CREATE PROCEDURE dbo.sp_SearchBooks
+    @booktype_id INT,
+    @author_id   INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        b.book_id,
+        b.book_name,
+        b.booktype_id,
+        bt.booktype_name,
+        b.author_id,
+        a.author_name,
+        b.pub_id,
+        p.pub_name,
+        b.book_pub_date,
+        b.ISBN_No,
+        b.Price
+    FROM dbo.Tbl_book b
+    INNER JOIN dbo.Tbl_bookType bt ON b.booktype_id = bt.booktype_id
+    INNER JOIN dbo.Tbl_author a ON b.author_id = a.author_id
+    INNER JOIN dbo.Tbl_publisher p ON b.pub_id = p.pub_id
+    WHERE b.booktype_id = @booktype_id
+      AND (@author_id IS NULL OR @author_id = 0 OR b.author_id = @author_id)
+    ORDER BY b.book_name;
+END
+GO
+
+-- 6. sp_GetBookTypes
+IF OBJECT_ID('dbo.sp_GetBookTypes', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetBookTypes;
+GO
+CREATE PROCEDURE dbo.sp_GetBookTypes
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT booktype_id, booktype_name
+    FROM dbo.Tbl_bookType
+    ORDER BY booktype_name;
+END
+GO
+
+-- 7. sp_GetAuthors
+IF OBJECT_ID('dbo.sp_GetAuthors', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetAuthors;
+GO
+CREATE PROCEDURE dbo.sp_GetAuthors
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT author_id, author_name
+    FROM dbo.Tbl_author
+    ORDER BY author_name;
+END
+GO
+
+-- 8. sp_GetPublishers
+IF OBJECT_ID('dbo.sp_GetPublishers', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetPublishers;
+GO
+CREATE PROCEDURE dbo.sp_GetPublishers
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT pub_id, pub_name
+    FROM dbo.Tbl_publisher
+    ORDER BY pub_name;
+END
+GO
