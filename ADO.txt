@@ -1,0 +1,1726 @@
+x—x—x—x—x—x— x—x—x—x—x—x——Views——x—x—x—x—x—x—x—x—x—x—x—x—
+==============================Movie========================================
+--------------------------------------------------------------------------------------------------------------------------
+============================AddCategory====================================
+
+@model movieBooking.Models.Movie
+
+@{
+    ViewBag.Title = "AddCategory";
+}
+
+<h2>AddCategory</h2>
+
+
+@using (Html.BeginForm()) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-horizontal">
+        <h4>Movie</h4>
+        <hr />
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.Cat_Type, "Category Name", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.cd.Cat_Type, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.cd.Cat_Type, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Create" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to Movie", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+============================AddMovie====================================
+@model movieBooking.Models.Movie
+    @using System.Data
+
+@{
+    ViewBag.Title = "AddMovie";
+}
+
+<h2>Insert Movie</h2>
+<p>@Html.ActionLink("Add New Category", "AddCategory")</p>
+
+@using (Html.BeginForm("AddMovie", "Movie", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+<div class="form-horizontal">
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.Cat_ID, "Category", htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.DropDownListFor(
+           model => model.cd.Cat_ID,
+           (SelectList)ViewBag.CategoryList,
+           "Select Category",
+           new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.Cat_ID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <br/>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.Release_Date, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.Release_Date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+            @Html.ValidationMessageFor(model => model.cd.Release_Date, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <br/>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.Movie_name, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.Movie_name, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.Movie_name, "", new { @class = "text-danger" })
+        </div>
+    </div>
+        <br/>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.no_of_Tickets, "No of Tickets", new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextAreaFor(model => model.cd.no_of_Tickets, new { @class = "form-control", rows = 4 })
+            @Html.ValidationMessageFor(model => model.cd.no_of_Tickets, "", new { @class = "text-danger" })
+        </div>
+    </div>
+        <br /><br />
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="submit" value="Create" class="btn btn-default" />
+        </div>
+    </div>
+</div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+============================Index=========================================
+@model IEnumerable<movieBooking.Models.Movie>
+@using System.Data
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Booking Management Dashboard</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")  |
+    @Html.ActionLink("Update Profile", "../Login/Edit")  |
+    @Html.ActionLink("Sign Out", "../Movie/Index")
+</p>
+
+<table class="table">
+    <tr>
+        <th>Movie Name</th>
+        <th>Movie Category</th>
+        <th>Rate</th>
+        <th>No Of Tickets</th>
+        <th>Total Amount</th>
+        <th>Actions</th>
+    </tr>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.Movie_name)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.Cat_Type)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.rate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.no_of_Tickets)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.amount)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = item.cd.booking_ID }) |
+                    @Html.ActionLink("Delete", "Delete", new { id = item.cd.booking_ID })
+                </td>
+            </tr>
+        }
+    }
+</table>
+
+
+
+==============================Login ========================================
+--------------------------------------------------------------------------------------------------------------------------
+===============================Create=======================================
+@model movieBooking.Models.LoginModel
+
+@{
+    ViewBag.Title = "Create";
+}
+
+<h2>User Registration</h2>
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+<div class="form-horizontal">
+    <h4>Movie</h4>
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.User_Name, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.User_Name, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.User_Name, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.Email_ID, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.Email_ID, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.Email_ID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.User_password, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.User_password, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.User_password, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.City, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.City, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.City, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.cd.Phone, new { @class = "col-md-2 control-label" })
+        <div class="col-md-10">
+            @Html.TextBoxFor(model => model.cd.Phone, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.cd.Phone, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="submit" value="Create" class="btn btn-default" />
+        </div>
+    </div>
+</div>
+}
+
+<div>
+    @Html.ActionLink("Alreay a User ? Login.", "Login")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+================================Edit========================================
+@model movieBooking.Models.LoginModel
+@{
+    ViewBag.Title = "Edit Profile";
+}
+
+<h2>Edit Profile</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.User_ID)
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.User_Name, "User Name", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.User_Name, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.User_Name, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.User_password, "Password", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.User_password, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.User_password, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.Email_ID, "Email ID", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.cd.Email_ID, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.cd.Email_ID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.City, "City", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.cd.City, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.cd.City, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.Phone, "Phone Number", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.cd.Phone, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.cd.Phone, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to Dashboard", "Index", "Booking")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+===============================Login========================================
+@model movieBooking.Models.LoginModel
+
+@{
+    ViewBag.Title = "LoginModel";
+}
+
+<h2>User Login Page</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <p>
+        @Html.ActionLink("Register", "Create")
+    </p>
+    <div class="form-horizontal">
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="form-group">
+            @Html.LabelFor(model => model.User_Name, new { @class = "col-md-2 control-lable" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.User_Name, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.User_Name, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.User_password, new { @class = "col-md-2 control-lable" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.User_password, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.User_password, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Create" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "../Movie/Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+
+==============================Booking======================================
+--------------------------------------------------------------------------------------------------------------------------
+===============================Create=======================================
+@model movieBooking.Models.Movie
+@using System.Data
+@{
+    ViewBag.Title = "Create";
+    DataTable movieTable = ViewBag.MovieDataTable as DataTable;
+    var sessionMovieId = Session["SelectedMovieID"] != null ? Session["SelectedMovieID"].ToString() : "";
+}
+
+<h2>Add Movie Booking</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h4>Movie</h4>
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.Movie_ID, "Movie", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <select name="cd.Movie_ID" id="movieDropdown" class="form-control">
+                    <option value="">-- Select Movie --</option>
+                    @if (movieTable != null)
+                    {
+                        foreach (DataRow row in movieTable.Rows)
+                        {
+                            var isSelected = row["Movie_ID"].ToString() == sessionMovieId ? "selected='selected'" : "";
+                            <option value="@row["Movie_ID"]"
+                                    data-catid="@row["Cat_ID"]"
+                                    data-cattype="@row["Cat_Type"]"
+                                    data-rate="@row["rate"]"
+                                    @Html.Raw(isSelected)>
+                                @row["Movie_name"]
+                            </option>
+                        }
+                    }
+                </select>
+                @Html.ValidationMessageFor(model => model.cd.Movie_ID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        @Html.HiddenFor(model => model.cd.Cat_ID, new { id = "catIdField" })
+
+        <div class="form-group">
+            <label class="control-label col-md-2">Category</label>
+            <div class="col-md-10">
+                <input type="text" id="catTypeField" class="form-control" readonly="readonly" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.no_of_Tickets, "No of Tickets", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.cd.no_of_Tickets, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.cd.no_of_Tickets, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.rate, "Rate", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.cd.rate, new { @class = "form-control", id = "rateField", @readonly = "readonly" })
+                @Html.ValidationMessageFor(model => model.cd.rate, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Create" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        function updateMovieDetails() {
+            var selectedOption = $('#movieDropdown').find(':selected');
+            $('#catIdField').val(selectedOption.data('catid') || '');
+            $('#catTypeField').val(selectedOption.data('cattype') || '');
+            $('#rateField').val(selectedOption.data('rate') || '');
+        }
+
+        $(function () {
+            // Trigger on page load in case a session pre-selected movie is active
+            updateMovieDetails();
+
+            // Trigger when dropdown value changes
+            $('#movieDropdown').change(function () {
+                updateMovieDetails();
+            });
+        });
+    </script>
+}
+
+================================Edit========================================
+@model movieBooking.Models.Movie
+@using System.Data
+@{
+    ViewBag.Title = "Edit";
+    DataTable movieTable = ViewBag.MovieDataTable as DataTable;
+    var selectedMovieId = Model != null && Model.cd != null ? Model.cd.Movie_ID.ToString() : "";
+}
+
+<h2>Edit Movie Booking</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <h4>Movie</h4>
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.Movie_ID, "Movie", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <select name="cd.Movie_ID" id="movieDropdown" class="form-control">
+                    <option value="">-- Select Movie --</option>
+                    @if (movieTable != null)
+                    {
+                        foreach (DataRow row in movieTable.Rows)
+                        {
+                            var isSelected = row["Movie_ID"].ToString() == selectedMovieId ? "selected='selected'" : "";
+                            <option value="@row["Movie_ID"]"
+                                    data-catid="@row["Cat_ID"]"
+                                    data-cattype="@row["Cat_Type"]"
+                                    data-rate="@row["rate"]"
+                                    @Html.Raw(isSelected)>
+                                @row["Movie_name"]
+                            </option>
+                        }
+                    }
+                </select>
+                @Html.ValidationMessageFor(model => model.cd.Movie_ID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        @Html.HiddenFor(model => model.cd.Cat_ID, new { id = "catIdField" })
+
+        <div class="form-group">
+            <label class="control-label col-md-2">Category</label>
+            <div class="col-md-10">
+                <input type="text" id="catTypeField" class="form-control" readonly="readonly" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.no_of_Tickets, "No of Tickets", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.cd.no_of_Tickets, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.cd.no_of_Tickets, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.cd.rate, "Rate", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.cd.rate, new { @class = "form-control", id = "rateField", @readonly = "readonly" })
+                @Html.ValidationMessageFor(model => model.cd.rate, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        function updateMovieDetails() {
+            var selectedOption = $('#movieDropdown').find(':selected');
+            $('#catIdField').val(selectedOption.data('catid') || '');
+            $('#catTypeField').val(selectedOption.data('cattype') || '');
+            $('#rateField').val(selectedOption.data('rate') || '');
+        }
+
+        $(function () {
+            // Trigger on page load to pre-populate category and rate for the existing booking
+            updateMovieDetails();
+
+            // Trigger when dropdown value changes
+            $('#movieDropdown').change(function () {
+                updateMovieDetails();
+            });
+        });
+    </script>
+}
+
+===============================Index========================================
+
+@model IEnumerable<movieBooking.Models.Movie>
+@using System.Data
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Booking Management Dashboard</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")  |
+    @Html.ActionLink("Update Profile", "../Login/Edit")  |
+    @Html.ActionLink("Sign Out", "../Movie/Index")
+</p>
+
+<table class="table">
+    <tr>
+        <th>Movie Name</th>
+        <th>Movie Category</th>
+        <th>Rate</th>
+        <th>No Of Tickets</th>
+        <th>Total Amount</th>
+        <th>Actions</th>
+    </tr>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.Movie_name)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.Cat_Type)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.rate)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.no_of_Tickets)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.cd.amount)
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = item.cd.booking_ID }) |
+                    @Html.ActionLink("Delete", "Delete", new { id = item.cd.booking_ID })
+                </td>
+            </tr>
+        }
+    }
+</table>
+
+x—x—x—x—x—x— x—x—x—x—x—x——Controller——x—x—x—x—x—x—x—x—x—x—
+==============================Movie========================================
+using movieBooking.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using System.Data;
+
+namespace movieBooking.Controllers
+{                       
+    public class MovieController : Controller
+    {
+        // GET: Movie
+        public ActionResult Index(string searchCategory)
+        {
+            Movie movieDisplay = new Movie();
+            List<Movie> movieList = movieDisplay.fnDisplayMovie(searchCategory);
+            DataTable categoryTable = movieDisplay.fnGetCategoryDropdown();
+            ViewBag.CategoryList = new SelectList(categoryTable.DefaultView, "Cat_ID", "Cat_Type", searchCategory);
+
+            return View(movieList);
+        }
+
+        // GET: Movie/Details/5
+        public ActionResult Details(int Movie_ID, int Cat_ID)
+        {
+            if (Session["UserID"] != null)
+            {
+                int tempvar = Convert.ToInt32(Session["UserID"]);
+                Session["UserID"] = tempvar;
+            }
+            Session["SelectedMovieID"] = Movie_ID;
+            Session["SelectedCategoryID"] = Cat_ID;
+            return RedirectToAction("Create", "Booking");
+        }
+
+        // GET: Movie/Create
+        [HttpGet]
+        public ActionResult AddCategory()
+        {
+            Movie movie = new Movie();
+            return View(movie);
+        }
+
+        [HttpPost]
+        public ActionResult AddCategory(Movie movie)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    bool success = movie.fnAddCategory();
+                    if (success)
+                    {
+                        return RedirectToAction("AddMovie", "Movie");
+                    }
+                }
+                return View(movie);
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: Movie/Create
+        [HttpGet]
+        public ActionResult AddMovie()
+        {
+            Movie movie = new Movie();
+            DataTable categoryTable = movie.fnGetCategoryDropdown();
+            ViewBag.CategoryList = new SelectList(categoryTable.DefaultView, "Cat_ID", "Cat_Type");
+            return View(movie);
+        }
+
+        // POST: Movie/Create
+        [HttpPost]
+        public ActionResult AddMovie(Movie movie)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    bool success = movie.fnAddMovie();
+                    if (success)
+                    {
+                        ModelState.Clear();
+                        Movie newMovie = new Movie();
+                        DataTable categoryTable = newMovie.fnGetCategoryDropdown();
+                        ViewBag.CategoryList = new SelectList(categoryTable.DefaultView, "Cat_ID", "Cat_Type");
+                        return View(newMovie);
+                    }
+                }
+                // TODO: Add insert logic here
+
+                ViewBag.CategoryList = new SelectList(movie.fnGetCategoryDropdown().DefaultView, "Cat_ID", "Cat_Type");
+                return View(movie);
+            }
+            catch
+            {
+                DataTable categoryTable = movie.fnGetCategoryDropdown();
+                ViewBag.CategoryList = new SelectList(categoryTable.DefaultView, "Cat_ID", "Cat_Type");
+                return View(movie);
+            }
+        }
+
+        // GET: Movie/Edit/5
+        public ActionResult Edit(int id)
+        {
+            return View();
+        }
+
+        // POST: Movie/Edit/5
+        [HttpPost]
+        public ActionResult Edit(int id, FormCollection collection)
+        {
+            try
+            {
+                // TODO: Add update logic here
+
+                return RedirectToAction("Index");
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: Movie/Delete/5
+        public ActionResult Delete(int? id)
+        {
+            if(id == null)
+                return RedirectToAction("Index");
+            Movie movie = new Movie();
+            bool isDeleted = movie.fnDeleteMovie(id.Value);
+            if(isDeleted)
+                TempData["Message"] = "Movie deleted successfully.";
+            else
+                TempData["Message"] = "Failed to delete the movie.";
+            return RedirectToAction("Index");
+        }
+
+        // POST: Movie/Delete/5
+        [HttpPost]
+        public ActionResult Delete(int id, FormCollection collection)
+        {
+            try
+            {
+                if(ModelState.IsValid)
+                {
+                    Movie movie = new Movie();
+                    bool isDeleted = movie.fnDeleteMovie(id);
+                    if (isDeleted)
+                    {
+                        ViewBag.Message = "Movie deleted successfully.";
+                        return RedirectToAction("Index");
+                    }
+                    else
+                    {
+                        ViewBag.Message = "Failed to delete the movie.";
+                        return RedirectToAction("Index");
+                    }
+                }
+                // TODO: Add delete logic here
+
+                return RedirectToAction("Index");
+            }
+            catch
+            {
+                return View();
+            }
+        }
+    }
+}
+
+
+============================Booking====================================
+using movieBooking.Models;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+
+namespace movieBooking.Controllers
+{
+    public class BookingController : Controller
+    {
+        // GET: Booking
+        public ActionResult Index()
+        {
+            int User_ID = Convert.ToInt32(Session["UserID"]);
+            if (Session["UserID"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            Movie booking = new Movie();
+            List<Movie> bookings = booking.fnDisplayBooking(User_ID);
+            return View(bookings);
+        }
+
+        // GET: Booking/Details/5
+        public ActionResult Details(int id)
+        {
+            return View();
+        }
+
+        public void fnInitDropdown()
+        {
+            Movie movie = new Movie();
+            DataTable movieTable = movie.fnGetMovieDropdown();
+            ViewBag.MovieList = new SelectList(movieTable.DefaultView, "Movie_ID", "Movie_name");
+            ViewBag.MovieDataTable = movieTable;
+        }
+
+        // GET: Booking/Create
+        public ActionResult Create()
+        {
+            if (Session["UserID"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            Movie model = new Movie();
+
+            // Handle pre-selected movie/category from session if coming directly from a movie catalog page
+            if (Session["SelectedMovieID"] != null)
+            {
+                model.cd.Movie_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+            }
+            if (Session["SelectedCategoryID"] != null)
+            {
+                model.cd.Cat_ID = Convert.ToInt32(Session["SelectedCategoryID"]);
+            }
+
+            fnInitDropdown();
+            return View(model);
+        }
+
+        // POST: Booking/Create
+        [HttpPost]
+        public ActionResult Create(FormCollection collection)
+        {
+            try
+            {
+                if (Session["UserID"] == null)
+                    return RedirectToAction("Login", "Login");
+
+                if (ModelState.IsValid)
+                {
+                    Movie addMovie = new Movie();
+                    addMovie.cd.User_ID = Convert.ToInt32(Session["UserID"]);
+
+                    // Prioritize form submission, fallback to session values if empty
+                    if (!string.IsNullOrEmpty(collection["cd.Movie_ID"]))
+                    {
+                        addMovie.cd.Movie_ID = Convert.ToInt32(collection["cd.Movie_ID"]);
+                        addMovie.cd.Cat_ID = Convert.ToInt32(collection["cd.Cat_ID"]);
+                    }
+                    else if (Session["SelectedMovieID"] != null)
+                    {
+                        addMovie.cd.Movie_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+                        addMovie.cd.Cat_ID = Convert.ToInt32(Session["SelectedCategoryID"]);
+                    }
+
+                    if (!string.IsNullOrEmpty(collection["cd.no_of_Tickets"]))
+                    {
+                        addMovie.cd.no_of_Tickets = Convert.ToInt32(collection["cd.no_of_Tickets"]);
+                    }
+
+                    bool res = addMovie.fnAddBooking();
+                    if (res)
+                    {
+                        // Clear session selection tokens after a successful booking
+                        Session["SelectedMovieID"] = null;
+                        Session["SelectedCategoryID"] = null;
+                        return RedirectToAction("Index");
+                    }
+                }
+
+                ModelState.AddModelError("", "Error while adding booking.");
+                fnInitDropdown();
+                return View();
+            }
+            catch
+            {
+                ModelState.AddModelError("", "An unexpected error occurred.");
+                fnInitDropdown();
+                return View();
+            }
+        }
+
+        // GET: Booking/Edit/5
+        public ActionResult Edit(int? id)
+        {
+            if (Session["UserID"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            else if (id == null)
+            {
+                return RedirectToAction("Index");
+            }
+            Movie booking = new Movie();
+            int userID = Convert.ToInt32(Session["UserID"]);
+            int bookingId = Convert.ToInt32(id);
+            booking.fnGetBookingID(bookingId);
+            if (booking == null)
+                return HttpNotFound();
+            Session["booking_id"] = bookingId;
+            fnInitDropdown();
+            return View(booking);
+        }
+
+        // POST: Booking/Edit/5
+        [HttpPost]
+        public ActionResult Edit(int id, FormCollection collection)
+        {
+            try
+            {
+                if (Session["UserID"] == null)
+                    return RedirectToAction("Login", "Login");
+                if (ModelState.IsValid)
+                {
+                    Movie booking = new Movie();
+                    booking.cd.User_ID = Convert.ToInt32(Session["UserID"]);
+
+                    if (!string.IsNullOrEmpty(collection["cd.Movie_ID"]))
+                    {
+                        booking.cd.Movie_ID = Convert.ToInt32(collection["cd.Movie_ID"]);
+                        booking.cd.Cat_ID = Convert.ToInt32(collection["cd.Cat_ID"]);
+                    }
+                    if (!string.IsNullOrEmpty(collection["cd.no_of_Tickets"]))
+                    {
+                        booking.cd.no_of_Tickets = Convert.ToInt32(collection["cd.no_of_Tickets"]);
+                    }
+                    int bookingId = Convert.ToInt32(Session["booking_id"]);
+                    bool res = booking.fnUpdateBooking(bookingId);
+                    if (res)
+                    {
+                        Session["booking_id"] = null;
+                        return RedirectToAction("Index");
+                    }
+                }
+                ModelState.AddModelError("", "An Error Booking Update");
+                fnInitDropdown();
+                return View();
+            }
+            catch
+            {
+                ModelState.AddModelError("", "An Error Occured");
+                fnInitDropdown();
+                return View();
+            }
+        }
+
+        // GET: Booking/Delete/5
+        // GET: Booking/Delete/5
+        public ActionResult Delete(int? id)
+        {
+            if (Session["UserID"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (id != null)
+            {
+                Movie movie = new Movie();
+                movie.fnDeleteBooking(id.Value);
+            }
+            return RedirectToAction("Index");
+        }
+
+        // POST: Booking/Delete/5
+        [HttpPost]
+        public ActionResult Delete(int id, FormCollection form)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    Movie movie = new Movie();
+                    bool isDeleted = movie.fnDeleteBooking(id);
+                    if (isDeleted)
+                    {
+                        ViewBag.Message = "Booking deleted successfully.";
+                        return RedirectToAction("Index");
+                    }
+                    else
+                    {
+                        ViewBag.Message = "Error deleting booking.";
+                    }
+                }
+                return RedirectToAction("Index");
+            }
+            catch
+            {
+                return View();
+            }
+        }
+    }
+}
+============================Login====================================
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using movieBooking.Models;
+
+namespace movieBooking.Controllers
+{
+    public class LoginController : Controller
+    {
+        // GET: Login
+        public ActionResult Index()
+        {
+            return View();
+        }
+
+        // GET: Login/Details/5
+        public ActionResult Details(int id)
+        {
+            return View();
+        }
+
+        // GET: Login/Create
+        public ActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Login/Create
+        [HttpPost]
+        public ActionResult Create(LoginModel loginModel)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    int UserID = loginModel.fnAddUsers(loginModel);
+                    System.Diagnostics.Debug.WriteLine("Error : " + UserID);
+                    if (UserID != 0)
+                    {
+                        Session["UserID"] = UserID;
+                    }
+                    if (Session["SelectedMoiveID"] != null || Session["SelectedCategoryID"] != null)
+                    {
+                        int Movie_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+                        int Cat_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+
+                        Session["SelectedMovieID"] = Movie_ID;
+                        Session["SelectedCategoryID"] = Cat_ID;
+
+                        return RedirectToAction("Create", "Booking");
+                    }
+                    return RedirectToAction("Index", "Booking");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Invalid Username or Password.");
+                }
+                return View();
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: Login/Login
+        public ActionResult Login()
+        {
+            return View();
+        }
+
+        // POST: Login/Login
+        [HttpPost]
+        public ActionResult Login(LoginModel loginModel)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    LoginModel userLogin = new LoginModel();
+                    int UserID = userLogin.fnLogin(loginModel);
+
+                    if (UserID != 0)
+                    {
+                        Session["UserID"] = UserID;
+
+                        if (Session["SelectedMovieID"] != null || Session["SelectedCategoryID"] != null)
+                        {
+                            int Movie_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+                            int Cat_ID = Convert.ToInt32(Session["SelectedMovieID"]);
+
+                            Session["SelectedMovieID"] = Movie_ID;
+                            Session["SelectedCategoryID"] = Cat_ID;
+
+                            return RedirectToAction("Create", "Booking");
+                        }
+                        return RedirectToAction("Index", "Booking");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "Invalid Username or Password.");
+                    }
+                }
+                //return RedirectToAction("Index", "Movie");
+                return View();
+            }
+            catch
+            {
+                return View();
+            }
+        }
+
+        // GET: Login/Edit/5
+        public ActionResult Edit(int? id)
+        {
+            if (Session["UserID"] == null)
+                return RedirectToAction("Login");
+
+            int user_ID = Convert.ToInt32(Session["UserID"]);
+            LoginModel loginModel = new LoginModel();
+
+            loginModel = loginModel.fnGetUserByID(user_ID);
+
+            if (loginModel == null)
+                return HttpNotFound();
+            return View(loginModel);
+        }
+
+        // POST: Login/Edit/5
+        [HttpPost]
+        public ActionResult Edit(LoginModel model)
+        {
+            try
+            {
+                if (Session["UserID"] == null)
+                    return RedirectToAction("Login");
+
+                if (ModelState.IsValid)
+                {
+                    // Securely force the model's User_ID to match the active session user
+                    model.User_ID = Convert.ToInt32(Session["UserID"]);
+
+                    LoginModel updateUser = new LoginModel();
+                    bool result = updateUser.fnUpdateUser(model);
+                    if (result)
+                    {
+                        ViewBag.Message = "User updated successfully.";
+                        return RedirectToAction("Index", "Booking"); // Redirect back to booking dashboard instead of forcing re-login
+                    }
+                }
+                ModelState.AddModelError("", "Invalid data. Please check the input fields.");
+                return View(model);
+            }
+            catch
+            {
+                ModelState.AddModelError("", "An error occurred while updating the user. Please try again.");
+                return View(model);
+            }
+        }
+
+        // GET: Login/Delete/5
+        public ActionResult Delete(int id)
+        {
+            return View();
+        }
+
+        // POST: Login/Delete/5
+        [HttpPost]
+        public ActionResult Delete(int id, FormCollection collection)
+        {
+            try
+            {
+                // TODO: Add delete logic here
+
+                return RedirectToAction("Index");
+            }
+            catch
+            {
+                return View();
+            }
+        }
+    }
+}
+
+x—x—x—x—x—x— x—x—x—x—x—x——Views——x—x—x—x—x—x—x—x—x—x—x—x—
+==============================Movie========================================
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+
+namespace movieBooking.Models
+{
+    public class Movie
+    {
+        public ConnectionData cd { get; set; } = new ConnectionData();
+
+        public bool fnAddCategory()
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("AddMovieCategory", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Name", cd.Cat_Type);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+
+        public bool fnAddMovie()
+        {
+            DateTime parsedDate = DateTime.Parse(cd.Release_Date);
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("AddMovie", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Name", cd.Movie_name);
+                    cmd.Parameters.AddWithValue("Date", parsedDate);
+                    cmd.Parameters.AddWithValue("Cat_ID", cd.Cat_ID);
+                    cmd.Parameters.AddWithValue("Rate", cd.rate);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+
+        public bool fnAddBooking()
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("GetRate", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Movie_ID", cd.Movie_ID);
+                    object result = cmd.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
+                    {
+                        cd.rate = Convert.ToInt32(result);
+                    }
+                }
+                using (SqlCommand cmd = new SqlCommand("AddBooking", conn))
+                {
+                    cd.amount = cd.no_of_Tickets * cd.rate;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("UserID", cd.User_ID);
+                    cmd.Parameters.AddWithValue("MovieId", cd.Movie_ID);
+                    cmd.Parameters.AddWithValue("NoOfTickets", cd.no_of_Tickets);
+                    cmd.Parameters.AddWithValue("CatId", cd.Cat_ID);
+                    cmd.Parameters.AddWithValue("Amount", cd.amount);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+
+        public List<Movie> fnDisplayMovie(string search)
+        {
+            List<Movie> movies = new List<Movie>();
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DisplayMovies", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    if (string.IsNullOrEmpty(search))
+                        cmd.Parameters.AddWithValue("Cat_ID", DBNull.Value);
+                    else
+                        cmd.Parameters.AddWithValue("Cat_ID", Convert.ToInt32(search));
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            DateTime parseDate = Convert.ToDateTime(row["Release_Date"]);
+                            ConnectionData movieData = new ConnectionData
+                            {
+                                Movie_ID = Convert.ToInt32(row["Movie_ID"]),
+                                Movie_name = row["Movie_Name"].ToString(),
+                                Release_Date = parseDate.ToString("yyyy-MM-dd"),
+                                Cat_ID = Convert.ToInt32(row["Cat_ID"]),
+                                rate = Convert.ToInt32(row["Rate"])
+                            };
+                            Movie movie = new Movie();
+                            movie.cd = movieData;
+                            movies.Add(movie);
+                        }
+                    }
+                }
+            }
+            return movies;
+        }
+
+        public List<Movie> fnDisplayBooking(int id)
+        {
+            List<Movie> movies = new List<Movie>();
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DisplayBooking", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("User_ID", id);
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            ConnectionData movieData = new ConnectionData
+                            {
+                                booking_ID = Convert.ToInt32(row["booking_ID"]),
+                                User_ID = Convert.ToInt32(row["User_ID"]),
+                                Movie_ID = Convert.ToInt32(row["Movie_ID"]),
+                                Cat_ID = Convert.ToInt32(row["Cat_ID"]),
+                                amount = Convert.ToInt32(row["amount"]),
+                                no_of_Tickets = Convert.ToInt32(row["no_of_Tickets"]),
+                                Cat_Type = row["Cat_Type"].ToString(),
+                                Release_Date = row["date"].ToString(),
+                                Movie_name = row["movie_name"].ToString(),
+                                rate = Convert.ToInt32(row["rate"])
+                            };
+                            Movie movie = new Movie();
+                            movie.cd = movieData;
+                            movies.Add(movie);
+                        }
+                    }
+                }
+            }
+            return movies;
+        }
+
+        public DataTable fnGetCategoryDropdown()
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DisplayCategory", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        adapter.Fill(dt);
+                    }
+                }
+            }
+            return dt;
+        }
+
+        public DataTable fnGetMovieDropdown()
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DisplayMovieDropdown", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        adapter.Fill(dt);
+                    }
+                }
+            }
+            return dt;
+        }
+
+        public bool fnDeleteBooking(int bookingId)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteBooking", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("booking_ID", bookingId);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+
+        public bool fnDeleteMovie(int movieId)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteMovie", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Movie_ID", movieId);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+
+        public bool fnGetMovieID(int movieId)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("GetMovieID", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Movie_ID", movieId);
+                    object result = cmd.ExecuteScalar();
+                    return result != null && result != DBNull.Value;
+                }
+            }
+        }
+
+        public Movie fnGetBookingID(int bookingId)
+        {
+            Movie movie = null;
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("GetBookingDetails", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("booking_ID", bookingId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            movie = new Movie();
+                            movie.cd.Movie_ID = Convert.ToInt32(reader["Movie_ID"]);
+                            movie.cd.Cat_ID = Convert.ToInt32(reader["Cat_ID"]);
+                            movie.cd.User_ID = Convert.ToInt32(reader["User_ID"]);
+                            movie.cd.no_of_Tickets = Convert.ToInt32(reader["number_of_Tickets"]);
+                            movie.cd.rate = Convert.ToInt32(reader["rate"]);
+                        }
+                    }
+                }
+            }
+            return movie;
+        }
+
+        public bool fnUpdateBooking(int bookingId)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+
+                // Fetch the current rate for the selected movie to calculate the correct amount
+                using (SqlCommand cmdRate = new SqlCommand("GetRate", conn))
+                {
+                    cmdRate.CommandType = CommandType.StoredProcedure;
+                    cmdRate.Parameters.AddWithValue("Movie_ID", cd.Movie_ID);
+                    object result = cmdRate.ExecuteScalar();
+                    if (result != null && result != DBNull.Value)
+                    {
+                        cd.rate = Convert.ToInt32(result);
+                    }
+                }
+
+                using (SqlCommand cmd = new SqlCommand("UpdateBooking", conn))
+                {
+                    int amount = cd.no_of_Tickets * cd.rate;
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Parameter names must match your stored procedure definition exactly
+                    cmd.Parameters.AddWithValue("Booking_ID", bookingId);
+                    cmd.Parameters.AddWithValue("User_ID", cd.User_ID);
+                    cmd.Parameters.AddWithValue("Movie_ID", cd.Movie_ID);
+                    cmd.Parameters.AddWithValue("Cat_ID", cd.Cat_ID);
+                    cmd.Parameters.AddWithValue("no_of_tickets", cd.no_of_Tickets);
+                    cmd.Parameters.AddWithValue("amount", amount);
+
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+    }
+}
+=============================LoginModel====================================
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+
+namespace movieBooking.Models
+{
+    public class LoginModel
+    {
+        public ConnectionData cd { get; set; } = new ConnectionData();
+        public int User_ID { get; set; }
+        public string User_Name { get; set; }
+        public string User_password { get; set; }
+
+        public int fnLogin(LoginModel login)
+        {
+
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("LoginUser", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("User_Name", login.User_Name);
+                    cmd.Parameters.AddWithValue("User_password", login.User_password);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            User_ID = Convert.ToInt32(reader["User_ID"]);
+                        }
+                    }
+                }
+                return User_ID;
+            }
+        }
+        public int fnAddUsers(LoginModel model)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("AddUser", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Name", cd.User_Name ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Email", cd.Email_ID ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Password", cd.User_password ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("City", cd.City ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Phone", cd.Phone ?? (object)DBNull.Value);
+                    int i = cmd.ExecuteNonQuery();
+                    if (i > 0)
+                        return User_ID = fnLogin(model);
+                }
+            }
+            return 0;
+        }
+        public List<Movie> fnDisplayUsers()
+        {
+            List<Movie> userList = new List<Movie>();
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DisplayUsers", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            ConnectionData userData = new ConnectionData
+                            {
+                                User_ID = Convert.ToInt32(row["User_ID"]),
+                                User_Name = row["User_Name"].ToString(),
+                                Email_ID = row["Email_ID"].ToString(),
+                                Phone = row["PhoneNo"].ToString(),
+                                City = row["City"].ToString(),
+                                User_password = row["User_Password"].ToString()
+                            };
+                            Movie movie = new Movie();
+                            movie.cd = userData;
+                            userList.Add(movie);
+                        }
+                    }
+                }
+            }
+            return userList;
+        }
+        public bool fnDeleteUser(int userId)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DeleteUser", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("User_ID", userId);
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+        public bool fnUpdateUser(LoginModel model)
+        {
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("UpdateUser", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("Name", model.User_Name ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Email", model.cd.Email_ID ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Password", model.User_password ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("City", model.cd.City ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("Phone", model.cd.Phone ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("User_ID", model.User_ID);
+
+                    int i = cmd.ExecuteNonQuery();
+                    return i > 0;
+                }
+            }
+        }
+        
+        public LoginModel fnGetUserByID(int userId)
+        {
+            LoginModel user = null;
+            using (SqlConnection conn = new SqlConnection(cd.Connection()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("GetUserByID", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("User_ID", userId);
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            user = new LoginModel
+                            {
+                                User_ID = Convert.ToInt32(reader["User_ID"]),
+                                User_Name = reader["User_Name"].ToString(),
+                                User_password = reader["User_Password"].ToString(),
+                                cd = new ConnectionData
+                                {
+                                    Email_ID = reader["Email_ID"].ToString(),
+                                    Phone = reader["PhoneNo"].ToString(),
+                                    City = reader["City"].ToString()
+                                }
+                            };
+                        }
+                    }
+                }
+            }
+            return user;
+        }
+    }
+}
+
+============================ConnectionData==================================
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+
+namespace movieBooking.Models
+{
+    public class ConnectionData
+    {
+        public string Connection()
+        {
+            return ConfigurationManager.ConnectionStrings["MovieDB"].ConnectionString;
+        }
+        public int booking_ID { get; set; }
+        public int User_ID { get; set; }
+        public int Cat_ID { get; set; }
+        public int Movie_ID { get; set; }
+        public int no_of_Tickets { get; set; }
+        public int amount { get; set; }
+        public int rate { get; set; }
+        public string Release_Date { get; set; }
+        public string Movie_name { get; set; }
+        public string Cat_Type { get; set; }
+        public string User_Name { get; set; }
+        public string Email_ID { get; set; }
+        public string User_password { get; set; }
+        public string City { get; set; }
+        public string Phone { get; set; }
+    }
+}
+
